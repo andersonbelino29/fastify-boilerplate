@@ -1,0 +1,58 @@
+name: 🚀 Deploy Backend with CI/CD
+run-name: ${{ github.actor }} Linting and Building on ${{ github.ref }}
+env:
+  TEST_SLACK_WEBHOOK_URL: ${{ secrets.TEST_SLACK_WEBHOOK_URL }}
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci-reusable-build.yml
+
+  # TODO - Uncomment below code block to deploy on aws using app runner
+
+  # deploy-test:
+  #   name: 🚀 Deploy to AWS App Runner
+  #   runs-on: ubuntu-latest
+  #   needs: build # This ensures the deploy-test job runs only after the build job finishes successfully
+
+  #   steps:
+  #     - name: 🔑 AWS credentials
+  #       uses: aws-actions/configure-aws-credentials@v3
+  #       with:
+  #         aws-access-key-id: ${{ secrets.TEST_AWS_ACCESS_KEY_ID }}
+  #         aws-secret-access-key: ${{ secrets.TEST_AWS_SECRET_ACCESS_KEY }}
+  #         aws-region: ${{ secrets.TEST_AWS_REGION }}
+
+  #     - name: 🚀 Trigger deployment
+  #       run: |
+  #         aws apprunner start-deployment --service-arn ${{ secrets.TEST_APP_RUNNER_SERVICE_ARN }}
+
+  # TODO - Uncomment below code block to notify on slack when error or success
+  # notify-success:
+  #   name: Notify on Success
+  #   needs: deploy-test # Ensures this job runs only after deploy-test completes
+  #   if: success() # Only run if deploy-test is successful
+  #   uses: ./.github/workflows/slack-notify.yml
+  #   with:
+  #     status: "success"
+  #     branch: ${{ github.ref_name }}
+  #     repository: ${{ github.repository }}
+  #   secrets:
+  #     SLACK_WEBHOOK: ${{ secrets.TEST_SLACK_WEBHOOK_URL }}
+
+  # notify-failure:
+  #   name: Notify on Failure
+  #   needs: deploy-test # Ensures this job runs only after deploy-test completes
+  #   if: failure() # Only run if deploy-test fails
+  #   uses: ./.github/workflows/slack-notify.yml
+  #   with:
+  #     status: "failure"
+  #     branch: ${{ github.ref_name }}
+  #     repository: ${{ github.repository }}
+  #   secrets:
+  #     SLACK_WEBHOOK: ${{ secrets.TEST_SLACK_WEBHOOK_URL }}

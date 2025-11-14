@@ -1,0 +1,9 @@
+name: 🏗️ Build Workflow
+on:
+  push:
+    branches-ignore:
+      - main
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci-reusable-build.yml

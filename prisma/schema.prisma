@@ -1,0 +1,134 @@
+// You can customize your schema here.
+// Once you're ready, run:
+// pnpm migrate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String  @id @default(uuid())
+  email       String
+  password    String
+  firstName   String
+  lastName    String
+  phoneNumber String?
+
+  address   Address? @relation(fields: [addressId], references: [id])
+  addressId String?  @unique
+
+  isActive        Boolean      @default(true)
+  emailVerifiedAt DateTime?
+  role            Role        @default(USER)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+  Asset           Asset[]
+  ErrorLog        ErrorLog[]
+  sessions        Session[]
+  UserTokens      UserTokens[]
+
+  @@unique([email, deletedAt])
+  @@index([email])
+}
+
+model Address {
+  id              String   @id @default(uuid())
+  city            String
+  state           String
+  country         String
+  fullAddressText String? // Optional if user adds raw address
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User?
+}
+
+model UserTokens {
+  id        String    @id @default(uuid())
+  userId    String
+  token     String    @unique
+  tokenType TokenType
+  expiresAt DateTime
+  used      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tokenType])
+}
+
+model ErrorLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  logMessage   String
+  errorMessage String
+  errorStack   String?
+  service      String?
+  level        LogLevel @default(ERROR)
+  createdAt    DateTime @default(now())
+  content      Json?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String   @unique
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  expiresAt    DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Asset {
+  id           String            @id @default(uuid())
+  fileKey      String            @unique
+  fileName     String
+  fileType     String
+  fileSize     Int
+  uploadStatus AssetUploadStatus @default(PENDING)
+  documentType DocumentType
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  referenceId  String
+  uploadedBy   String
+  metadata     Json?
+  user         User              @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+
+  @@index([referenceId])
+  @@index([fileKey])
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum TokenType {
+  email_verification
+  password_reset
+}
+
+enum LogLevel {
+  INFO
+  WARN
+  ERROR
+  CRITICAL
+}
+
+enum AssetUploadStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum DocumentType {
+  USER_PROFILE_IMAGE
+  COVER_IMAGE
+}

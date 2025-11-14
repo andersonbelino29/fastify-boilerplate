@@ -1,0 +1,39 @@
+# TODO - Uncomment below code block when we want to deploy using app runner
+
+# version: 1.0
+# runtime: nodejs22
+# build:
+#   commands:
+#     pre-build: # Optional: Commands to run before build
+#       - corepack enable
+#       - corepack enable pnpm
+#     build: # Commands to run during build
+#       - pnpm install
+#       - pnpm build
+# run:
+#   pre-run:
+#     - corepack enable
+#     - corepack enable pnpm
+#   command: pnpm release-test
+#   env:
+#     - name: PORT
+#       value: "8080"
+#     - name: ENVIRONMENT
+#       value: "test"
+#     - name: DEFAULT_EMAIL_FROM
+#       value: ""
+#     - name: FRONTEND_APP_HOST_URL
+#       value: ""
+#     - name: BACKEND_APP_HOST_URL
+#       value: ""
+#     - name: AWS_S3_BUCKET_NAME
+#       value: "rx-test-assets"
+#   secrets:
+#     - name: DATABASE_URL
+#       value-from: "TEST_DATABASE_URL"
+#     - name: SENDGRID_API_KEY
+#       value-from: "TEST_SENDGRID_API_KEY"
+#     - name: JWT_SECRET
+#       value-from: "TEST_JWT_SECRET"
+#     - name: COOKIE_SECRET
+#       value-from: "TEST_COOKIE_SECRET"
